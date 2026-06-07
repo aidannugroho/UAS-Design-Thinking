@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>noteSH — Marketplace Materi Kuliah</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F2EB;
+    --surface: #FFFFFF;
+    --ink: #1A1710;
+    --ink-muted: #6B6659;
+    --accent: #D4501A;
+    --accent-light: #F2E8E2;
+    --accent2: #2D6A4F;
+    --accent2-light: #E3EFE9;
+    --border: #E0DAD0;
+    --gold: #C9A94A;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(245,242,235,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo span { color: var(--accent); }
+  .logo-badge {
+    background: var(--accent);
+    color: white;
+    font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 20px;
+    letter-spacing: 0.5px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 14px; font-weight: 500;
+    color: var(--ink-muted);
+    text-decoration: none;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+
+  .nav-actions { display: flex; align-items: center; gap: 12px; }
+  .btn-ghost {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500;
+    color: var(--ink);
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 18px; cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  .btn-ghost:hover { border-color: var(--ink); background: white; }
+  .btn-primary {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 600;
+    color: white;
+    background: var(--accent);
+    border: none; border-radius: 8px;
+    padding: 8px 20px; cursor: pointer;
+    transition: opacity .2s, transform .15s;
+  }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 72px 48px 60px;
+    display: grid; grid-template-columns: 1fr 420px; gap: 48px; align-items: center;
+    max-width: 1200px; margin: 0 auto;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 0.8px; text-transform: uppercase;
+    padding: 6px 14px; border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .hero-eyebrow::before { content: "✦"; font-size: 10px; }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 54px; font-weight: 800;
+    line-height: 1.06; letter-spacing: -1.5px;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+    position: relative;
+  }
+  .hero h1 em::after {
+    content: '';
+    position: absolute; bottom: 2px; left: 0; right: 0;
+    height: 4px;
+    background: var(--accent);
+    opacity: 0.25;
+    border-radius: 2px;
+  }
+
+  .hero p {
+    font-size: 17px; font-weight: 300; line-height: 1.65;
+    color: var(--ink-muted);
+    max-width: 500px;
+    margin-bottom: 32px;
+  }
+
+  .hero-cta { display: flex; gap: 12px; align-items: center; }
+  .btn-hero {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px; font-weight: 600;
+    color: white; background: var(--accent);
+    border: none; border-radius: 10px;
+    padding: 14px 28px; cursor: pointer;
+    transition: opacity .2s, transform .15s;
+  }
+  .btn-hero:hover { opacity: 0.88; transform: translateY(-2px); }
+  .btn-hero-ghost {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px; font-weight: 500;
+    color: var(--ink); background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 28px; cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  .btn-hero-ghost:hover { background: white; border-color: var(--ink); }
+
+  .hero-stats {
+    display: flex; gap: 32px; margin-top: 40px;
+    padding-top: 32px; border-top: 1px solid var(--border);
+  }
+  .stat-item { }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px; font-weight: 800;
+    color: var(--ink); letter-spacing: -0.5px;
+  }
+  .stat-label { font-size: 13px; color: var(--ink-muted); margin-top: 2px; }
+
+  /* Hero Card */
+  .hero-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 8px 32px rgba(26,23,16,0.08);
+  }
+  .hero-card-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px;
+  }
+  .hc-icon {
+    width: 44px; height: 44px;
+    background: var(--accent-light);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .hc-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; }
+  .hc-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+
+  .hc-items { display: flex; flex-direction: column; gap: 10px; }
+  .hc-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  .hc-item:hover { border-color: var(--accent); background: var(--accent-light); }
+  .hc-item-icon { font-size: 18px; }
+  .hc-item-info { flex: 1; }
+  .hc-item-name { font-size: 13px; font-weight: 600; }
+  .hc-item-meta { font-size: 11px; color: var(--ink-muted); margin-top: 1px; }
+  .hc-item-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+    color: var(--accent);
+  }
+  .hc-item-free {
+    font-size: 12px; font-weight: 600;
+    color: var(--accent2);
+    background: var(--accent2-light);
+    padding: 3px 8px; border-radius: 6px;
+  }
+
+  /* ── SEARCH BAR ── */
+  .search-section {
+    background: white;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 48px;
+  }
+  .search-inner { max-width: 1200px; margin: 0 auto; }
+  .search-bar {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 20px;
+    transition: border-color .2s;
+  }
+  .search-bar:focus-within { border-color: var(--accent); }
+  .search-icon { color: var(--ink-muted); font-size: 16px; }
+  .search-bar input {
+    flex: 1; border: none; background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; color: var(--ink);
+    outline: none;
+  }
+  .search-bar input::placeholder { color: var(--ink-muted); }
+  .search-filters { display: flex; gap: 8px; }
+  .filter-chip {
+    font-size: 12px; font-weight: 500;
+    color: var(--ink-muted);
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 5px 14px;
+    cursor: pointer; transition: all .2s;
+  }
+  .filter-chip:hover, .filter-chip.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  /* ── CATEGORIES ── */
+  .section { max-width: 1200px; margin: 0 auto; padding: 48px 48px; }
+  .section-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px; font-weight: 800; letter-spacing: -0.5px;
+  }
+  .section-link { font-size: 14px; color: var(--accent); text-decoration: none; font-weight: 500; }
+
+  .categories-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .cat-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .cat-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 6px 20px rgba(212,80,26,0.1); }
+  .cat-icon { font-size: 28px; margin-bottom: 8px; }
+  .cat-name { font-size: 12px; font-weight: 600; color: var(--ink); }
+  .cat-count { font-size: 11px; color: var(--ink-muted); margin-top: 3px; }
+
+  /* ── FEATURED DOCS ── */
+  .docs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .doc-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all .25s;
+  }
+  .doc-card:hover { transform: translateY(-4px); box-shadow: 0 12px 36px rgba(26,23,16,0.1); border-color: transparent; }
+
+  .doc-card-header {
+    padding: 20px 20px 16px;
+    background: var(--accent-light);
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .doc-card-header.green { background: var(--accent2-light); }
+  .doc-card-header.gold { background: #FDF6E3; }
+
+  .doc-file-icon {
+    width: 48px; height: 60px;
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .doc-file-icon .fi-top {
+    font-size: 18px; margin-bottom: 2px;
+  }
+  .doc-file-icon .fi-ext {
+    font-size: 8px; font-weight: 700; letter-spacing: 0.5px;
+    color: var(--accent);
+  }
+  .doc-file-icon.green .fi-ext { color: var(--accent2); }
+  .doc-file-icon.gold .fi-ext { color: var(--gold); }
+
+  .doc-card-meta { flex: 1; }
+  .doc-category {
+    font-size: 11px; font-weight: 600;
+    color: var(--accent); letter-spacing: 0.5px; text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .doc-category.green { color: var(--accent2); }
+  .doc-category.gold { color: var(--gold); }
+  .doc-card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 700;
+    line-height: 1.35; color: var(--ink);
+  }
+
+  .doc-card-body { padding: 14px 20px 18px; }
+  .doc-uploader {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .uploader-avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: white;
+  }
+  .uploader-avatar.green { background: var(--accent2); }
+  .uploader-avatar.gold { background: var(--gold); }
+  .uploader-info { }
+  .uploader-name { font-size: 12px; font-weight: 600; color: var(--ink); }
+  .uploader-badge {
+    font-size: 10px; color: var(--ink-muted);
+  }
+
+  .doc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .doc-tag {
+    font-size: 11px; font-weight: 500;
+    color: var(--ink-muted);
+    background: var(--bg);
+    padding: 3px 10px; border-radius: 6px;
+  }
+
+  .doc-card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 12px; border-top: 1px solid var(--border);
+  }
+  .doc-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 800;
+    color: var(--ink);
+  }
+  .doc-price-sub { font-size: 11px; color: var(--ink-muted); margin-top: 1px; }
+  .doc-rating { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-muted); }
+  .star { color: var(--gold); }
+  .btn-buy {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 600;
+    color: white; background: var(--accent);
+    border: none; border-radius: 8px;
+    padding: 8px 16px; cursor: pointer;
+    transition: opacity .2s;
+  }
+  .btn-buy:hover { opacity: 0.85; }
+  .btn-buy.green { background: var(--accent2); }
+
+  /* ── HOW IT WORKS ── */
+  .how-section {
+    background: var(--ink);
+    padding: 64px 48px;
+    margin: 0;
+  }
+  .how-inner { max-width: 1200px; margin: 0 auto; }
+  .how-inner .section-title { color: white; margin-bottom: 8px; }
+  .how-subtitle { color: rgba(255,255,255,0.5); font-size: 15px; margin-bottom: 40px; }
+
+  .how-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .step-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+  }
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px; font-weight: 800;
+    color: rgba(255,255,255,0.06);
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+  .step-icon { font-size: 28px; margin-bottom: 14px; }
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 700;
+    color: white; margin-bottom: 8px;
+  }
+  .step-desc { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.6; }
+
+  /* ── SELLER CTA ── */
+  .seller-cta {
+    max-width: 1200px; margin: 0 auto;
+    padding: 48px;
+  }
+  .seller-cta-inner {
+    background: var(--accent);
+    border-radius: 20px;
+    padding: 48px 56px;
+    display: flex; align-items: center; gap: 48px;
+  }
+  .cta-left { flex: 1; }
+  .cta-eyebrow {
+    font-size: 12px; font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .cta-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px; font-weight: 800;
+    color: white; line-height: 1.1;
+    letter-spacing: -0.5px;
+    margin-bottom: 14px;
+  }
+  .cta-desc { font-size: 15px; color: rgba(255,255,255,0.75); line-height: 1.6; }
+
+  .cta-right { flex-shrink: 0; }
+  .btn-cta-white {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px; font-weight: 700;
+    color: var(--accent);
+    background: white;
+    border: none; border-radius: 12px;
+    padding: 16px 32px; cursor: pointer;
+    transition: opacity .2s, transform .15s;
+    white-space: nowrap;
+  }
+  .btn-cta-white:hover { opacity: 0.9; transform: translateY(-2px); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 800;
+    color: var(--ink);
+  }
+  .footer-logo span { color: var(--accent); }
+  .footer-text { font-size: 13px; color: var(--ink-muted); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { font-size: 13px; color: var(--ink-muted); text-decoration: none; }
+  .footer-links a:hover { color: var(--ink); }
+
+  /* ── VERIFIED BADGE ── */
+  .verified-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--accent2-light);
+    color: var(--accent2);
+    font-size: 10px; font-weight: 600;
+    padding: 2px 8px; border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    note<span>SH</span>
+    <span class="logo-badge">BETA</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#">Jelajahi</a></li>
+    <li><a href="#">Kategori</a></li>
+    <li><a href="#">Jual Materi</a></li>
+    <li><a href="#">Tentang</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn-ghost">Masuk</button>
+    <button class="btn-primary">Daftar Gratis</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section>
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow">Platform Materi Kuliah Mahasiswa UNDIP</div>
+      <h1>Materi kuliah<br>dari <em>senior</em>,<br>untuk junior.</h1>
+      <p>noteSH menghubungkan mahasiswa senior yang punya materi berharga dengan junior yang membutuhkannya — tanpa harus kenal dulu.</p>
+      <div class="hero-cta">
+        <button class="btn-hero">Cari Materi Sekarang</button>
+        <button class="btn-hero-ghost">Jual Materi Kamu</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num">1.200+</div>
+          <div class="stat-label">Dokumen tersedia</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">38</div>
+          <div class="stat-label">Jurusan tercakup</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">850+</div>
+          <div class="stat-label">Mahasiswa aktif</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Card Preview -->
+    <div class="hero-card">
+      <div class="hero-card-header">
+        <div class="hc-icon">📚</div>
+        <div>
+          <div class="hc-title">Sedang Trending</div>
+          <div class="hc-sub">Materi paling dicari minggu ini</div>
+        </div>
+      </div>
+      <div class="hc-items">
+        <div class="hc-item">
+          <span class="hc-item-icon">📄</span>
+          <div class="hc-item-info">
+            <div class="hc-item-name">Kisi-kisi UAS Akuntansi Biaya</div>
+            <div class="hc-item-meta">FEB · Akuntansi · 2025/2026</div>
+          </div>
+          <span class="hc-item-price">Rp 8.000</span>
+        </div>
+        <div class="hc-item">
+          <span class="hc-item-icon">📋</span>
+          <div class="hc-item-info">
+            <div class="hc-item-name">Rangkuman Manajemen Strategik</div>
+            <div class="hc-item-meta">FEB · Manajemen · Lengkap</div>
+          </div>
+          <span class="hc-item-price">Rp 12.000</span>
+        </div>
+        <div class="hc-item">
+          <span class="hc-item-icon">💡</span>
+          <div class="hc-item-info">
+            <div class="hc-item-name">Tips & Trick Riset Operasi</div>
+            <div class="hc-item-meta">FEB · Bisnis Digital</div>
+          </div>
+          <span class="hc-item-free">GRATIS</span>
+        </div>
+        <div class="hc-item">
+          <span class="hc-item-icon">📝</span>
+          <div class="hc-item-info">
+            <div class="hc-item-name">Paket Lengkap Statistika 1 & 2</div>
+            <div class="hc-item-meta">FEB · Bundle 8 dokumen</div>
+          </div>
+          <span class="hc-item-price">Rp 25.000</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<div class="search-section">
+  <div class="search-inner">
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Cari mata kuliah, kisi-kisi, rangkuman...">
+      <div class="search-filters">
+        <span class="filter-chip active">Semua</span>
+        <span class="filter-chip">Kisi-kisi</span>
+        <span class="filter-chip">Rangkuman</span>
+        <span class="filter-chip">Tugas</span>
+        <span class="filter-chip">Tips & Trick</span>
+        <span class="filter-chip">Bundle</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Telusuri per Jurusan</div>
+    <a href="#" class="section-link">Lihat semua →</a>
+  </div>
+  <div class="categories-grid">
+    <div class="cat-card">
+      <div class="cat-icon">📊</div>
+      <div class="cat-name">Akuntansi</div>
+      <div class="cat-count">312 dokumen</div>
+    </div>
+    <div class="cat-card">
+      <div class="cat-icon">💼</div>
+      <div class="cat-name">Manajemen</div>
+      <div class="cat-count">287 dokumen</div>
+    </div>
+    <div class="cat-card">
+      <div class="cat-icon">💻</div>
+      <div class="cat-name">Bisnis Digital</div>
+      <div class="cat-count">198 dokumen</div>
+    </div>
+    <div class="cat-card">
+      <div class="cat-icon">📈</div>
+      <div class="cat-name">Ekonomi</div>
+      <div class="cat-count">175 dokumen</div>
+    </div>
+    <div class="cat-card">
+      <div class="cat-icon">🏛️</div>
+      <div class="cat-name">IESP</div>
+      <div class="cat-count">143 dokumen</div>
+    </div>
+    <div class="cat-card">
+      <div class="cat-icon">📂</div>
+      <div class="cat-name">+ Lainnya</div>
+      <div class="cat-count">33 jurusan</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURED DOCS -->
+<div class="section" style="padding-top:0">
+  <div class="section-header">
+    <div class="section-title">Materi Pilihan</div>
+    <a href="#" class="section-link">Lihat semua →</a>
+  </div>
+  <div class="docs-grid">
+    <!-- Doc 1 -->
+    <div class="doc-card">
+      <div class="doc-card-header">
+        <div class="doc-file-icon">
+          <span class="fi-top">📄</span>
+          <span class="fi-ext">PDF</span>
+        </div>
+        <div class="doc-card-meta">
+          <div class="doc-category">Kisi-kisi Ujian</div>
+          <div class="doc-card-title">Kisi-kisi UAS Pemikiran Desain & Model Bisnis 2025</div>
+        </div>
+      </div>
+      <div class="doc-card-body">
+        <div class="doc-uploader">
+          <div class="uploader-avatar">AR</div>
+          <div class="uploader-info">
+            <div class="uploader-name">Aidan R.</div>
+            <div class="uploader-badge">⭐ Senior · FEB Bisnis Digital</div>
+          </div>
+          <span class="verified-badge">✓ Verified</span>
+        </div>
+        <div class="doc-tags">
+          <span class="doc-tag">Bisnis Digital</span>
+          <span class="doc-tag">FEB</span>
+          <span class="doc-tag">2025</span>
+        </div>
+        <div class="doc-card-footer">
+          <div>
+            <div class="doc-price">Rp 8.000</div>
+            <div class="doc-price-sub">per dokumen</div>
+          </div>
+          <div>
+            <div class="doc-rating"><span class="star">★</span> 4.9 · 128 unduhan</div>
+          </div>
+          <button class="btn-buy">Beli</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Doc 2 -->
+    <div class="doc-card">
+      <div class="doc-card-header green">
+        <div class="doc-file-icon green">
+          <span class="fi-top">📋</span>
+          <span class="fi-ext" style="color:var(--accent2)">PDF</span>
+        </div>
+        <div class="doc-card-meta">
+          <div class="doc-category green">Rangkuman Lengkap</div>
+          <div class="doc-card-title">Paket Materi Akuntansi Manajemen — Modul 1–8</div>
+        </div>
+      </div>
+      <div class="doc-card-body">
+        <div class="doc-uploader">
+          <div class="uploader-avatar green">RV</div>
+          <div class="uploader-info">
+            <div class="uploader-name">Rivel V.</div>
+            <div class="uploader-badge">⭐ Senior · FEB Akuntansi</div>
+          </div>
+          <span class="verified-badge">✓ Verified</span>
+        </div>
+        <div class="doc-tags">
+          <span class="doc-tag">Akuntansi</span>
+          <span class="doc-tag">Bundle</span>
+          <span class="doc-tag">8 file</span>
+        </div>
+        <div class="doc-card-footer">
+          <div>
+            <div class="doc-price">Rp 22.000</div>
+            <div class="doc-price-sub">paket 8 dokumen</div>
+          </div>
+          <div>
+            <div class="doc-rating"><span class="star">★</span> 4.8 · 97 unduhan</div>
+          </div>
+          <button class="btn-buy green">Beli</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Doc 3 -->
+    <div class="doc-card">
+      <div class="doc-card-header gold">
+        <div class="doc-file-icon gold">
+          <span class="fi-top">💡</span>
+          <span class="fi-ext" style="color:var(--gold)">PDF</span>
+        </div>
+        <div class="doc-card-meta">
+          <div class="doc-category gold">Tips & Trick</div>
+          <div class="doc-card-title">Cara Lulus Statistika dengan IPK Tinggi — Panduan Lengkap</div>
+        </div>
+      </div>
+      <div class="doc-card-body">
+        <div class="doc-uploader">
+          <div class="uploader-avatar gold">DK</div>
+          <div class="uploader-info">
+            <div class="uploader-name">Dika K.</div>
+            <div class="uploader-badge">⭐ Top Seller · FEB</div>
+          </div>
+          <span class="verified-badge">✓ Verified</span>
+        </div>
+        <div class="doc-tags">
+          <span class="doc-tag">Statistika</span>
+          <span class="doc-tag">Manajemen</span>
+          <span class="doc-tag">Tips</span>
+        </div>
+        <div class="doc-card-footer">
+          <div>
+            <div class="doc-price">Rp 10.000</div>
+            <div class="doc-price-sub">per dokumen</div>
+          </div>
+          <div>
+            <div class="doc-rating"><span class="star">★</span> 5.0 · 204 unduhan</div>
+          </div>
+          <button class="btn-buy" style="background:var(--gold)">Beli</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="how-section">
+  <div class="how-inner">
+    <div class="section-title" style="color:white; margin-bottom:8px">Cara Kerja noteSH</div>
+    <p class="how-subtitle">Sederhana, transparan, dan menguntungkan semua pihak.</p>
+    <div class="how-steps">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-icon">📝</div>
+        <div class="step-title">Daftar Akun</div>
+        <div class="step-desc">Buat akun dengan email mahasiswa. Verifikasi status mahasiswa aktif UNDIP untuk mulai menggunakan platform.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-icon">🔍</div>
+        <div class="step-title">Cari atau Upload</div>
+        <div class="step-desc">Cari materi yang kamu butuhkan berdasarkan jurusan & mata kuliah. Atau upload dokumen milikmu dan tentukan harga.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-icon">✅</div>
+        <div class="step-title">Verifikasi Konten</div>
+        <div class="step-desc">Tim noteSH memverifikasi setiap dokumen yang diupload untuk memastikan kualitas dan relevansi materi.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div class="step-icon">💰</div>
+        <div class="step-title">Transaksi & Unduh</div>
+        <div class="step-desc">Beli materi dengan harga terjangkau yang sudah dikontrol. Senior mendapat penghasilan, junior mendapat materi!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SELLER CTA -->
+<div class="seller-cta">
+  <div class="seller-cta-inner">
+    <div class="cta-left">
+      <div class="cta-eyebrow">Untuk Mahasiswa Senior</div>
+      <div class="cta-title">Materi kamu<br>bernilai rupiah.</div>
+      <p class="cta-desc">Rangkuman dan kisi-kisi yang kamu punya bisa jadi sumber penghasilan tambahan. Upload sekarang, bantu junior, dan dapatkan komisi setiap kali materimu diunduh.</p>
+    </div>
+    <div class="cta-right">
+      <button class="btn-cta-white">Mulai Jual Materi →</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">note<span>SH</span></div>
+  <div class="footer-text">© 2026 noteSH · Universitas Diponegoro · Bisnis Digital FEB</div>
+  <div class="footer-links">
+    <a href="#">Tentang</a>
+    <a href="#">Kebijakan</a>
+    <a href="#">Bantuan</a>
+    <a href="#">Kontak</a>
+  </div>
+</footer>
+
+</body>
+</html>

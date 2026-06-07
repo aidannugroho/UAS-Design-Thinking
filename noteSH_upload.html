@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>noteSH — Upload Materi</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F2EB;
+    --surface: #FFFFFF;
+    --ink: #1A1710;
+    --ink-muted: #6B6659;
+    --accent: #D4501A;
+    --accent-light: #F2E8E2;
+    --accent2: #2D6A4F;
+    --accent2-light: #E3EFE9;
+    --border: #E0DAD0;
+    --gold: #C9A94A;
+    --radius: 12px;
+    --error: #C0392B;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(245,242,235,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .logo { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
+  .logo span { color: var(--accent); }
+  .logo-badge { background: var(--accent); color: white; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px; letter-spacing: 0.5px; font-family: 'DM Sans', sans-serif; }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .user-chip { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+  .user-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: white; }
+  .btn-nav { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: var(--ink-muted); background: transparent; border: none; cursor: pointer; }
+
+  /* PAGE LAYOUT */
+  .page {
+    max-width: 900px; margin: 0 auto;
+    padding: 48px 48px;
+  }
+
+  .page-header { margin-bottom: 36px; }
+  .breadcrumb { font-size: 13px; color: var(--ink-muted); margin-bottom: 12px; }
+  .breadcrumb a { color: var(--accent); text-decoration: none; }
+  .page-title { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+  .page-subtitle { font-size: 15px; color: var(--ink-muted); }
+
+  /* PROGRESS STEPS */
+  .steps-bar {
+    display: flex; align-items: center; gap: 0;
+    margin-bottom: 40px;
+  }
+  .step {
+    display: flex; align-items: center; gap: 10px;
+    flex: 1;
+  }
+  .step:not(:last-child)::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    margin: 0 16px;
+    border-radius: 1px;
+  }
+  .step.done::after { background: var(--accent2); }
+  .step.active::after { background: var(--border); }
+
+  .step-dot {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 2px solid var(--border);
+    background: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--ink-muted);
+    flex-shrink: 0;
+    transition: all .2s;
+  }
+  .step.done .step-dot { background: var(--accent2); border-color: var(--accent2); color: white; }
+  .step.active .step-dot { background: var(--accent); border-color: var(--accent); color: white; }
+  .step-label { font-size: 12px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; }
+  .step.active .step-label { color: var(--ink); }
+  .step.done .step-label { color: var(--accent2); }
+
+  /* FORM CARD */
+  .form-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .form-card-header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .fch-icon {
+    width: 36px; height: 36px;
+    background: var(--accent-light);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .fch-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+  .fch-sub { font-size: 12px; color: var(--ink-muted); margin-top: 1px; }
+  .form-card-body { padding: 28px; }
+
+  /* UPLOAD ZONE */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 48px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+    background: var(--bg);
+  }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--accent); background: var(--accent-light); }
+  .upload-icon { font-size: 40px; margin-bottom: 12px; }
+  .upload-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .upload-sub { font-size: 13px; color: var(--ink-muted); margin-bottom: 16px; }
+  .upload-formats {
+    display: flex; gap: 8px; justify-content: center;
+  }
+  .fmt-chip {
+    font-size: 11px; font-weight: 600;
+    color: var(--ink-muted);
+    border: 1px solid var(--border);
+    background: white;
+    padding: 3px 10px; border-radius: 6px;
+  }
+  .btn-upload-select {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 600;
+    color: var(--accent);
+    background: white;
+    border: 1.5px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px 24px; cursor: pointer;
+    margin-top: 16px;
+    transition: background .2s, color .2s;
+  }
+  .btn-upload-select:hover { background: var(--accent); color: white; }
+
+  /* FORM FIELDS */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 13px; font-weight: 600; color: var(--ink); }
+  label .req { color: var(--accent); margin-left: 2px; }
+  .form-input, .form-select, .form-textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--ink);
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color .2s, background .2s;
+    width: 100%;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent); background: white;
+  }
+  .form-textarea { resize: vertical; min-height: 90px; }
+  .form-hint { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+
+  /* PRICING */
+  .pricing-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .price-opt {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .price-opt:hover { border-color: var(--accent); }
+  .price-opt.selected { border-color: var(--accent); background: var(--accent-light); }
+  .price-opt-label { font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-bottom: 4px; }
+  .price-opt-value { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--ink); }
+  .price-opt-desc { font-size: 11px; color: var(--ink-muted); margin-top: 4px; }
+  .price-custom { display: flex; align-items: center; gap: 8px; }
+  .price-prefix { font-size: 14px; font-weight: 600; color: var(--ink-muted); }
+
+  /* TAGS */
+  .tags-input { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg); cursor: text; transition: border-color .2s; }
+  .tags-input:focus-within { border-color: var(--accent); background: white; }
+  .tag-item {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--accent); color: white;
+    font-size: 12px; font-weight: 500;
+    padding: 3px 10px; border-radius: 6px;
+  }
+  .tag-remove { cursor: pointer; opacity: 0.7; font-size: 14px; }
+  .tags-input input { border: none; background: transparent; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink); outline: none; flex: 1; min-width: 80px; }
+
+  /* EARNINGS PREVIEW */
+  .earnings-preview {
+    background: var(--accent2-light);
+    border: 1px solid rgba(45,106,79,0.2);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 20px;
+  }
+  .ep-left { }
+  .ep-label { font-size: 12px; font-weight: 600; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .ep-breakdown { font-size: 12px; color: var(--ink-muted); }
+  .ep-right { text-align: right; }
+  .ep-amount { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--accent2); }
+  .ep-per { font-size: 12px; color: var(--ink-muted); }
+
+  /* RULES CHECKLIST */
+  .rules-list { display: flex; flex-direction: column; gap: 10px; }
+  .rule-item { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--ink-muted); line-height: 1.5; }
+  .rule-check { width: 18px; height: 18px; border-radius: 50%; background: var(--accent2-light); border: 1.5px solid var(--accent2); display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--accent2); flex-shrink: 0; margin-top: 1px; }
+
+  /* SUBMIT */
+  .form-actions {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 24px;
+  }
+  .btn-back { font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; color: var(--ink-muted); background: transparent; border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 24px; cursor: pointer; transition: border-color .2s; }
+  .btn-back:hover { border-color: var(--ink); color: var(--ink); }
+  .btn-submit { font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700; color: white; background: var(--accent); border: none; border-radius: 10px; padding: 14px 32px; cursor: pointer; transition: opacity .2s, transform .15s; }
+  .btn-submit:hover { opacity: 0.88; transform: translateY(-2px); }
+
+  .save-draft { font-size: 13px; color: var(--ink-muted); cursor: pointer; text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">note<span>SH</span> <span class="logo-badge">BETA</span></div>
+  <div class="nav-right">
+    <div class="user-chip">
+      <div class="user-avatar">AR</div>
+      <span>Aidan R.</span>
+    </div>
+    <button class="btn-nav">Dashboard</button>
+  </div>
+</nav>
+
+<div class="page">
+
+  <div class="page-header">
+    <div class="breadcrumb"><a href="#">Beranda</a> → <a href="#">Dashboard</a> → Upload Materi</div>
+    <div class="page-title">Upload Materi Baru</div>
+    <div class="page-subtitle">Bagikan dokumenmu dan dapatkan penghasilan setiap kali diunduh.</div>
+  </div>
+
+  <!-- STEPS -->
+  <div class="steps-bar">
+    <div class="step done">
+      <div class="step-dot">✓</div>
+      <span class="step-label">Verifikasi Akun</span>
+    </div>
+    <div class="step active">
+      <div class="step-dot">2</div>
+      <span class="step-label">Info Dokumen</span>
+    </div>
+    <div class="step">
+      <div class="step-dot">3</div>
+      <span class="step-label">Harga & Distribusi</span>
+    </div>
+    <div class="step">
+      <div class="step-dot">4</div>
+      <span class="step-label">Review & Kirim</span>
+    </div>
+  </div>
+
+  <!-- UPLOAD FILE -->
+  <div class="form-card">
+    <div class="form-card-header">
+      <div class="fch-icon">📁</div>
+      <div>
+        <div class="fch-title">Upload File Dokumen</div>
+        <div class="fch-sub">Maksimum 50MB · Dokumen akan diverifikasi tim noteSH sebelum dipublikasikan</div>
+      </div>
+    </div>
+    <div class="form-card-body">
+      <div class="upload-zone">
+        <div class="upload-icon">📤</div>
+        <div class="upload-title">Drag & drop file ke sini</div>
+        <div class="upload-sub">atau klik untuk memilih file dari komputer kamu</div>
+        <div class="upload-formats">
+          <span class="fmt-chip">PDF</span>
+          <span class="fmt-chip">DOCX</span>
+          <span class="fmt-chip">PPTX</span>
+          <span class="fmt-chip">XLSX</span>
+          <span class="fmt-chip">JPG/PNG</span>
+        </div>
+        <button class="btn-upload-select">Pilih File</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO DOKUMEN -->
+  <div class="form-card">
+    <div class="form-card-header">
+      <div class="fch-icon">📝</div>
+      <div>
+        <div class="fch-title">Informasi Dokumen</div>
+        <div class="fch-sub">Isi dengan lengkap agar mudah ditemukan mahasiswa yang membutuhkan</div>
+      </div>
+    </div>
+    <div class="form-card-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Judul Dokumen <span class="req">*</span></label>
+          <input class="form-input" type="text" placeholder="Contoh: Kisi-kisi UAS Manajemen Keuangan 2025/2026">
+          <span class="form-hint">Gunakan judul yang deskriptif dan spesifik</span>
+        </div>
+
+        <div class="form-group">
+          <label>Jenis Dokumen <span class="req">*</span></label>
+          <select class="form-select">
+            <option value="">Pilih jenis...</option>
+            <option>Kisi-kisi Ujian</option>
+            <option>Rangkuman / Ringkasan</option>
+            <option>Materi Dosen / Slide</option>
+            <option>Contoh Soal & Pembahasan</option>
+            <option>Tips & Trick</option>
+            <option>Catatan Kuliah</option>
+            <option>Panduan Tugas / Laporan</option>
+            <option>Paket Bundle</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Tahun Akademik <span class="req">*</span></label>
+          <select class="form-select">
+            <option>2025/2026</option>
+            <option>2024/2025</option>
+            <option>2023/2024</option>
+            <option>2022/2023</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Fakultas <span class="req">*</span></label>
+          <select class="form-select">
+            <option value="">Pilih fakultas...</option>
+            <option>Ekonomika dan Bisnis (FEB)</option>
+            <option>Teknik</option>
+            <option>Hukum</option>
+            <option>FISIP</option>
+            <option>Kedokteran</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Jurusan / Program Studi <span class="req">*</span></label>
+          <select class="form-select">
+            <option value="">Pilih jurusan...</option>
+            <option>Bisnis Digital</option>
+            <option>Akuntansi</option>
+            <option>Manajemen</option>
+            <option>Ilmu Ekonomi dan Studi Pembangunan</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label>Nama Mata Kuliah <span class="req">*</span></label>
+          <input class="form-input" type="text" placeholder="Contoh: Pemikiran Desain dan Model Bisnis">
+        </div>
+
+        <div class="form-group full">
+          <label>Deskripsi Singkat <span class="req">*</span></label>
+          <textarea class="form-textarea" placeholder="Jelaskan isi dokumen ini — apa yang dicakup, untuk semester berapa, dosen siapa, dll."></textarea>
+        </div>
+
+        <div class="form-group full">
+          <label>Tags / Kata Kunci</label>
+          <div class="tags-input">
+            <div class="tag-item">kisi-kisi <span class="tag-remove">×</span></div>
+            <div class="tag-item">UAS <span class="tag-remove">×</span></div>
+            <div class="tag-item">manajemen <span class="tag-remove">×</span></div>
+            <input type="text" placeholder="Tambah tag...">
+          </div>
+          <span class="form-hint">Tekan Enter untuk menambah tag. Maksimum 8 tag.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HARGA -->
+  <div class="form-card">
+    <div class="form-card-header">
+      <div class="fch-icon" style="background:var(--accent2-light)">💰</div>
+      <div>
+        <div class="fch-title">Penetapan Harga</div>
+        <div class="fch-sub">Harga akhir divalidasi oleh tim noteSH sesuai panduan harga platform</div>
+      </div>
+    </div>
+    <div class="form-card-body">
+      <label style="display:block; margin-bottom:12px">Pilih Rentang Harga <span class="req">*</span></label>
+      <div class="pricing-options">
+        <div class="price-opt">
+          <div class="price-opt-label">Gratis</div>
+          <div class="price-opt-value">Rp 0</div>
+          <div class="price-opt-desc">Donasi materi untuk komunitas</div>
+        </div>
+        <div class="price-opt selected">
+          <div class="price-opt-label">Standar</div>
+          <div class="price-opt-value">Rp 5–15k</div>
+          <div class="price-opt-desc">Dokumen satuan atau ringkasan</div>
+        </div>
+        <div class="price-opt">
+          <div class="price-opt-label">Premium</div>
+          <div class="price-opt-value">Rp 15–35k</div>
+          <div class="price-opt-desc">Paket bundle atau dokumen lengkap</div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px">
+        <label style="display:block; margin-bottom:8px">Harga yang Kamu Usulkan</label>
+        <div class="price-custom">
+          <span class="price-prefix">Rp</span>
+          <input class="form-input" type="number" placeholder="8000" style="max-width:180px">
+          <span class="form-hint" style="margin:0">Tim kami akan meninjau dan menyesuaikan jika perlu</span>
+        </div>
+      </div>
+
+      <div class="earnings-preview">
+        <div class="ep-left">
+          <div class="ep-label">Estimasi Pendapatanmu</div>
+          <div class="ep-breakdown">Harga jual Rp 8.000 · Komisi seller 70% · Fee platform 30%</div>
+        </div>
+        <div class="ep-right">
+          <div class="ep-amount">Rp 5.600</div>
+          <div class="ep-per">per unduhan</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SYARAT & KETENTUAN -->
+  <div class="form-card">
+    <div class="form-card-header">
+      <div class="fch-icon" style="background:#EFF3FF">📋</div>
+      <div>
+        <div class="fch-title">Ketentuan Upload</div>
+        <div class="fch-sub">Pastikan dokumenmu memenuhi standar berikut</div>
+      </div>
+    </div>
+    <div class="form-card-body">
+      <div class="rules-list">
+        <div class="rule-item"><div class="rule-check">✓</div> Dokumen adalah karya original atau kamu memiliki hak untuk mendistribusikannya</div>
+        <div class="rule-item"><div class="rule-check">✓</div> Tidak mengandung konten SARA, pelecehan, atau melanggar hukum yang berlaku</div>
+        <div class="rule-item"><div class="rule-check">✓</div> Relevan dengan materi perkuliahan di Universitas Diponegoro</div>
+        <div class="rule-item"><div class="rule-check">✓</div> Dokumen dibuat dengan baik, terbaca, dan memiliki kualitas yang layak dijual</div>
+        <div class="rule-item"><div class="rule-check">✓</div> Tidak mengandung jawaban soal ujian yang diperoleh dengan cara tidak sah (kecurangan)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="form-actions">
+    <div style="display:flex; align-items:center; gap:24px">
+      <button class="btn-back">← Kembali</button>
+      <span class="save-draft">Simpan sebagai draft</span>
+    </div>
+    <button class="btn-submit">Lanjut ke Harga & Distribusi →</button>
+  </div>
+
+</div>
+</body>
+</html>
